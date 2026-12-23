@@ -8,7 +8,7 @@
             </form>
         @endif
     </x-page-title>
-    <div class="container container--narrow">
+    <div class="container container--narrow section">
         @if ($notifications->isEmpty())
             <p class="empty">Уведомлений пока нет.</p>
         @else
