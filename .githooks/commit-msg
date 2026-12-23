@@ -1,0 +1,64 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * Проверяет сообщение коммита по разделу 13.3 задания (Conventional Commits).
+ * Коммиты слияния и Revert пропускаются.
+ */
+
+const TYPES = ['feat', 'fix', 'test', 'refactor', 'docs', 'style', 'perf', 'chore', 'build'];
+const SCOPES = ['auth', 'teams', 'invites', 'events', 'registrations', 'waitlist', 'notifications', 'audit', 'reports', 'db', 'site'];
+const FORBIDDEN = ['fix', 'update', 'wip', '123', 'правки', 'final', 'final2'];
+const MAX_LENGTH = 72;
+
+function reject(string $reason): never
+{
+    fwrite(STDERR, "commit-msg: коммит отклонён.\n  {$reason}\n"
+        ."  Формат: <тип>(<область>): <описание>\n"
+        .'  Типы: '.implode(', ', TYPES)."\n"
+        .'  Области: '.implode(', ', SCOPES)."\n");
+    exit(1);
+}
+
+$raw = str_replace("\r\n", "\n", (string) file_get_contents($argv[1]));
+$lines = array_values(array_filter(explode("\n", $raw), fn (string $line) => ! str_starts_with($line, '#')));
+$subject = rtrim($lines[0] ?? '');
+$body = trim(implode("\n", array_slice($lines, 1)));
+
+$gitDir = trim((string) shell_exec('git rev-parse --git-dir'));
+if (is_file($gitDir.'/MERGE_HEAD') || preg_match('/^(Merge (branch|remote-tracking|pull request|tag)|Revert ")/', $subject)) {
+    exit(0);
+}
+
+if (in_array(mb_strtolower(trim($subject, " .!\t")), FORBIDDEN, true)) {
+    reject("Сообщение «{$subject}» ничего не говорит об изменении.");
+}
+
+if (mb_strlen($subject) > MAX_LENGTH) {
+    reject('Первая строка длиннее '.MAX_LENGTH.' символов: '.mb_strlen($subject).'.');
+}
+
+$pattern = '/^('.implode('|', TYPES).')\(('.implode('|', SCOPES).')\)(!)?: \S.*[^.\s]$/u';
+if (! preg_match($pattern, $subject, $match)) {
+    reject("Первая строка не соответствует формату: «{$subject}».");
+}
+
+if (isset($lines[1]) && trim($lines[1]) !== '') {
+    reject('Тело коммита должно отделяться от первой строки пустой строкой.');
+}
+
+// Служебные строки (Co-Authored-By и подобные) телом не считаются.
+$text = trim((string) preg_replace('/^(Co-Authored-By|Signed-off-by|Claude-Session):.*$/mi', '', $body));
+
+if ($match[1] === 'fix' && ! preg_match('/^Fixes: [0-9a-f]{7,40}\b/m', $text)) {
+    reject('В теле исправления укажите коммит с ошибкой: «Fixes: a1b2c3d».');
+}
+
+if (($match[3] ?? '') === '!' && ! str_contains($text, 'BREAKING CHANGE:')) {
+    reject('Для несовместимого изменения нужна строка «BREAKING CHANGE:» в теле.');
+}
+
+$services = trim((string) shell_exec('git diff --cached --name-only -- "ecocity/app/Services" ":/ecocity/app/Services"'));
+if ($services !== '' && $text === '') {
+    reject('Изменены сервисы: объясните в теле коммита, почему сделано именно так.');
+}
