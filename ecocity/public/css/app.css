@@ -327,6 +327,9 @@ textarea.field__control { resize: vertical; }
 .table tbody tr:hover { background: #f7fbf8; }
 .table .badge { white-space: nowrap; }
 .table .number { text-align: right; }
+.table thead .wrap { white-space: normal; }
+.table--dense th, .table--dense td { padding-inline: 0.55rem; }
+.table--dense { font-size: 0.95rem; }
 .table--wide { min-width: 900px; }
 .changes { max-width: 340px; margin: 0; font: 0.88rem/1.45 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 

@@ -12,6 +12,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamInviteController;
@@ -95,6 +96,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/export.csv', [UserController::class, 'export'])->name('users.export');
     Route::post('/users/{user}/block', [UserController::class, 'block'])->name('users.block')->whereNumber('user');
     Route::post('/users/{user}/unblock', [UserController::class, 'unblock'])->name('users.unblock')->whereNumber('user');
+
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/events/{event}', [ReportController::class, 'event'])->name('reports.event')->whereNumber('event');
+    Route::get('/reports/events/{event}.csv', [ReportController::class, 'export'])->name('reports.event.export')->whereNumber('event');
 
     Route::get('/audit', AuditController::class)->name('audit.index');
 
