@@ -1,5 +1,6 @@
 @use(App\Enums\EventStatus)
 @use(App\Support\LocalTime)
+@php($canExclude = in_array($event->status, [EventStatus::Open, EventStatus::Closed], true))
 <section aria-labelledby="registrations-title">
     <h2 id="registrations-title">Все регистрации</h2>
     @if ($errors->getBag('exclude')->any())
@@ -9,7 +10,7 @@
         <p>Команды ещё не регистрировались.</p>
     @else
         <x-table label="Все регистрации">
-            <thead><tr><th scope="col">Команда</th><th scope="col">Статус</th><th scope="col">Подана</th><th scope="col">Состав</th><th scope="col">Действие</th></tr></thead>
+            <thead><tr><th scope="col">Команда</th><th scope="col">Статус</th><th scope="col">Подана</th><th scope="col">Состав</th>@if ($canExclude)<th scope="col">Действие</th>@endif</tr></thead>
             <tbody>
                 @foreach ($registrations as $registration)
                     <tr>
@@ -29,8 +30,9 @@
                                 </details>
                             @endif
                         </td>
+                        @if ($canExclude)
                         <td>
-                            @if ($registration->status->isActive() && in_array($event->status, [EventStatus::Open, EventStatus::Closed], true))
+                            @if ($registration->status->isActive())
                                 <form class="form" method="post" action="{{ route('events.registrations.exclude', [$event, $registration]) }}">
                                     @csrf
                                     <label for="reason-{{ $registration->id }}">Причина исключения</label>
@@ -39,6 +41,7 @@
                                 </form>
                             @endif
                         </td>
+                        @endif
                     </tr>
                 @endforeach
             </tbody>

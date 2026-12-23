@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\RegistrationStatus;
+use App\Http\Requests\AttendanceRequest;
 use App\Http\Requests\ExcludeRegistrationRequest;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Services\AttendanceService;
 use App\Services\EventRegistrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,6 +47,14 @@ class EventRegistrationController extends Controller
         $this->registrations->exclude($registration, $request->validated('reason'));
 
         return $this->done($event, 'registration_excluded');
+    }
+
+    public function attendance(AttendanceRequest $request, Event $event, AttendanceService $attendance): RedirectResponse
+    {
+        $this->authorize('manageRegistrations', $event);
+        $attendance->save($event->id, $request->presentIds());
+
+        return $this->done($event, 'attendance_saved');
     }
 
     private function done(Event $event, string $message): RedirectResponse

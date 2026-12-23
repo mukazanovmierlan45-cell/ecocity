@@ -60,6 +60,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/registration', [EventRegistrationController::class, 'destroy'])->name('registration.destroy');
         Route::post('/waitlist', [EventRegistrationController::class, 'waitlist'])->name('waitlist.store');
         Route::post('/registrations/{registration}/exclude', [EventRegistrationController::class, 'exclude'])->name('registrations.exclude')->scopeBindings();
+        Route::put('/attendance', [EventRegistrationController::class, 'attendance'])->name('attendance');
     });
 
     Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
