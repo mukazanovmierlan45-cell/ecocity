@@ -2,19 +2,23 @@
 
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\FallbackController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamInviteController;
 use App\Http\Controllers\TeamJoinRequestController;
 use App\Http\Controllers\TeamMemberController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VolunteerController;
 use Illuminate\Support\Facades\Route;
 
@@ -83,6 +87,21 @@ Route::middleware('auth')->group(function () {
         Route::post('/invites', [TeamInviteController::class, 'store'])->name('invites.store');
         Route::delete('/invites/{invite}', [TeamInviteController::class, 'destroy'])->name('invites.destroy');
     });
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read')->whereUuid('notification');
+
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/export.csv', [UserController::class, 'export'])->name('users.export');
+    Route::post('/users/{user}/block', [UserController::class, 'block'])->name('users.block')->whereNumber('user');
+    Route::post('/users/{user}/unblock', [UserController::class, 'unblock'])->name('users.unblock')->whereNumber('user');
+
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/events/{event}', [ReportController::class, 'event'])->name('reports.event')->whereNumber('event');
+    Route::get('/reports/events/{event}.csv', [ReportController::class, 'export'])->name('reports.event.export')->whereNumber('event');
+
+    Route::get('/audit', AuditController::class)->name('audit.index');
 
     Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
     Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show')->whereNumber('application');

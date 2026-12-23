@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Models\VolunteerApplication;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use Illuminate\View\Component;
 
 /**
@@ -80,20 +79,16 @@ class SiteHeader extends Component
     }
 
     /**
-     * Разделы, маршруты которых ещё не реализованы, в меню не попадают.
-     *
      * @return list<array{label: string, url: string, current: bool, count: int}>
      */
     private function links(array $items): array
     {
-        $items = array_filter($items, fn (array $item) => Route::has($item[1]));
-
-        return array_values(array_map(fn (array $item) => [
+        return array_map(fn (array $item) => [
             'label' => $item[0],
             'url' => route($item[1], $item[3] ?? []),
             'current' => $item[2],
             'count' => $item[4] ?? 0,
-        ], $items));
+        ], $items);
     }
 
     private function isTeamPage(int $teamId): bool
