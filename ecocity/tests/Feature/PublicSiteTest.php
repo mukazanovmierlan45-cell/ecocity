@@ -55,6 +55,11 @@ class PublicSiteTest extends TestCase
         ]);
     }
 
+    public function test_participants_are_declined_by_russian_rules(): void
+    {
+        $this->get('/events/5')->assertSee('Зелёный патруль — 4 участника')->assertSee('Эко-десант — 8 участников');
+    }
+
     public function test_events_can_be_filtered(): void
     {
         $this->get('/events?status=cancelled')->assertSee('Найдено мероприятий: 1');

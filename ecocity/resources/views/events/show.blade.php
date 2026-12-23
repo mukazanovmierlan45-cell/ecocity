@@ -38,7 +38,7 @@
                 @else
                     <ul>
                         @foreach ($event->confirmedRegistrations as $registration)
-                            <li>{{ $registration->team->name }} — {{ trans_choice(':count участник|:count участника|:count участников', $registration->participants_count) }}</li>
+                            <li>{{ $registration->team->name }} — {{ trans_choice('messages.participants', $registration->participants_count) }}</li>
                         @endforeach
                     </ul>
                 @endif
