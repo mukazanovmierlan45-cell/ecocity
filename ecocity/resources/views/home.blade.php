@@ -41,7 +41,7 @@
     <section class="section--mint" aria-labelledby="benefits-title">
         <div class="container">
             <h2 id="benefits-title">Почему стоит присоединиться</h2>
-            <ul class="tiles">
+            <ul class="tiles tiles--three">
                 @foreach ([
                     ['check', 'Видимый результат', 'Уже после первой уборки вы увидите, как меняется любимое место в городе.'],
                     ['team', 'Новые друзья', 'Вы работаете в команде единомышленников и знакомитесь с теми, кому близки ваши интересы.'],
