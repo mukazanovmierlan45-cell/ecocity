@@ -5,6 +5,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\FallbackController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordController;
@@ -55,6 +56,10 @@ Route::middleware('auth')->group(function () {
         Route::put('/', [EventController::class, 'update'])->name('update');
         Route::delete('/', [EventController::class, 'destroy'])->name('destroy');
         Route::post('/status', [EventController::class, 'status'])->name('status');
+        Route::post('/registration', [EventRegistrationController::class, 'store'])->name('registration.store');
+        Route::delete('/registration', [EventRegistrationController::class, 'destroy'])->name('registration.destroy');
+        Route::post('/waitlist', [EventRegistrationController::class, 'waitlist'])->name('waitlist.store');
+        Route::post('/registrations/{registration}/exclude', [EventRegistrationController::class, 'exclude'])->name('registrations.exclude')->scopeBindings();
     });
 
     Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
