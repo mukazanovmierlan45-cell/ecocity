@@ -4,6 +4,18 @@
 <x-layout :title="$event->title" :description="Text::excerpt($event->description, 160)" :image="$event->imageUrl('full')" public>
     <x-page-title :title="$event->title">
         <p><x-status :status="$event->status" /> {{ $event->direction->name }}</p>
+        @can('update', $event)
+            <div class="button-row">
+                <a class="button" href="{{ route('events.edit', $event) }}">Редактировать</a>
+                @if ($event->isDraft())
+                    <form method="post" action="{{ route('events.destroy', $event) }}" data-confirm="Удалить черновик?">
+                        @csrf
+                        @method('DELETE')
+                        <button class="button button--danger" type="submit">Удалить черновик</button>
+                    </form>
+                @endif
+            </div>
+        @endcan
     </x-page-title>
 
     <div class="container section columns">
@@ -32,6 +44,10 @@
                 @endif
                 <p>В листе ожидания команд: {{ $event->waitlist_count }}</p>
             </section>
+
+            @can('manageRegistrations', $event)
+                @include('events._status_history')
+            @endcan
         </div>
 
         <aside>
@@ -46,6 +62,10 @@
                     <dt>Места</dt><dd>занято {{ $event->occupiedSeats() }}, свободно {{ $event->freeSeats() }} из {{ $event->capacity }}</dd>
                 </dl>
             </section>
+
+            @can('changeStatus', $event)
+                @include('events._status_form')
+            @endcan
         </aside>
     </div>
 </x-layout>

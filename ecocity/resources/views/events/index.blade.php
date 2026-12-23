@@ -3,7 +3,11 @@
     $canonical = route('events.index', $page > 1 ? ['page' => $page] : []);
 @endphp
 <x-layout :title="'Экологические мероприятия'.($page > 1 ? ', страница '.$page : '')" description="Уборка парков, улиц и берегов водоёмов, озеленение: расписание мероприятий EcoCity, свободные места и условия участия." :canonical="$canonical" public>
-    <x-page-title title="Экологические мероприятия" lead="Мы регулярно проводим уборки и акции по озеленению в разных районах города. Выберите мероприятие и приходите командой." />
+    <x-page-title title="Экологические мероприятия" lead="Мы регулярно проводим уборки и акции по озеленению в разных районах города. Выберите мероприятие и приходите командой.">
+        @can('create', App\Models\Event::class)
+            <div class="button-row"><a class="button" href="{{ route('events.create') }}">Создать мероприятие</a></div>
+        @endcan
+    </x-page-title>
 
     <div class="container">
         <form class="filters" method="get" action="{{ route('events.index') }}" aria-label="Фильтры мероприятий">
