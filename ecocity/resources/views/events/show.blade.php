@@ -46,6 +46,9 @@
             </section>
 
             @can('manageRegistrations', $event)
+                @if ($event->status === EventStatus::Completed)
+                    @include('events._attendance')
+                @endif
                 @include('events._registrations')
                 @include('events._status_history')
             @endcan
