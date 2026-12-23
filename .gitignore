@@ -1,0 +1,28 @@
+# Зависимости и сборка
+vendor/
+node_modules/
+ecocity/public/build/
+ecocity/public/storage
+
+# Секреты: в репозитории хранится только .env.example
+.env
+.env.*
+!.env.example
+*.key
+
+# Рабочие файлы Laravel (заглушки .gitignore внутри storage сохраняются)
+ecocity/storage/logs/*
+!ecocity/storage/logs/.gitignore
+ecocity/storage/app/public/*
+!ecocity/storage/app/public/.gitignore
+.phpunit.result.cache
+.phpunit.cache/
+
+# IDE и ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Файл сдачи
+*.bundle
