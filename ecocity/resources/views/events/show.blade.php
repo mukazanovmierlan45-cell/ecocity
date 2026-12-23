@@ -46,11 +46,14 @@
             </section>
 
             @can('manageRegistrations', $event)
+                @include('events._registrations')
                 @include('events._status_history')
             @endcan
         </div>
 
         <aside>
+            @include('events._registration')
+
             <section class="panel">
                 <h2>Когда и где</h2>
                 <dl class="details">

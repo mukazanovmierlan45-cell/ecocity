@@ -9,10 +9,12 @@ use App\Http\Requests\EventRequest;
 use App\Models\Direction;
 use App\Models\Event;
 use App\Services\EventCatalog;
+use App\Services\EventPage;
 use App\Services\EventService;
 use App\Services\EventStatusService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class EventController extends Controller
 {
@@ -29,17 +31,11 @@ class EventController extends Controller
         ]);
     }
 
-    public function show(Event $event): View
+    public function show(Request $request, Event $event, EventPage $page): View
     {
         $this->authorize('view', $event);
 
-        $event->load([
-            'direction',
-            'confirmedRegistrations' => fn ($query) => $query->with('team')->withCount('participants')->orderBy('confirmed_at'),
-            'statusChanges' => fn ($query) => $query->with('user')->orderBy('created_at')->orderBy('id'),
-        ])->loadCount(['occupants as occupied_count', 'waitlist']);
-
-        return view('events.show', ['event' => $event]);
+        return view('events.show', $page->data($event, $request->user()));
     }
 
     public function create(): View
