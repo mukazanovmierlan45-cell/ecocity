@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\EventController;
@@ -94,6 +95,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/users/export.csv', [UserController::class, 'export'])->name('users.export');
     Route::post('/users/{user}/block', [UserController::class, 'block'])->name('users.block')->whereNumber('user');
     Route::post('/users/{user}/unblock', [UserController::class, 'unblock'])->name('users.unblock')->whereNumber('user');
+
+    Route::get('/audit', AuditController::class)->name('audit.index');
 
     Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
     Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show')->whereNumber('application');
