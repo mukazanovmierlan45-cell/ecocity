@@ -52,7 +52,7 @@
                                     @php($event = $participation->registration->event)
                                     <li>
                                         <a href="{{ route('events.show', $event) }}">{{ $event->title }}</a>, {{ LocalTime::date($event->starts_at) }}:
-                                        {{ match ($participation->attended) { true => 'Присутствовал', false => 'Отсутствовал', null => 'Присутствие ещё не отмечено' } }}
+                                        {{ $participation->attendanceLabel() }}
                                     </li>
                                 @endforeach
                             </ul>

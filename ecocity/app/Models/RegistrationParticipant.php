@@ -23,4 +23,13 @@ class RegistrationParticipant extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function attendanceLabel(): string
+    {
+        return match ($this->attended) {
+            true => 'Присутствовал',
+            false => 'Отсутствовал',
+            null => 'Не отмечено',
+        };
+    }
 }
