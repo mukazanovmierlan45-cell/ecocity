@@ -15,6 +15,7 @@ use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamInviteController;
 use App\Http\Controllers\TeamJoinRequestController;
 use App\Http\Controllers\TeamMemberController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VolunteerController;
 use Illuminate\Support\Facades\Route;
 
@@ -83,6 +84,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/invites', [TeamInviteController::class, 'store'])->name('invites.store');
         Route::delete('/invites/{invite}', [TeamInviteController::class, 'destroy'])->name('invites.destroy');
     });
+
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/export.csv', [UserController::class, 'export'])->name('users.export');
+    Route::post('/users/{user}/block', [UserController::class, 'block'])->name('users.block')->whereNumber('user');
+    Route::post('/users/{user}/unblock', [UserController::class, 'unblock'])->name('users.unblock')->whereNumber('user');
 
     Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
     Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show')->whereNumber('application');
