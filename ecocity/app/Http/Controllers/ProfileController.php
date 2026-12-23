@@ -4,17 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateProfileRequest;
 use App\Services\AccountService;
+use App\Services\ParticipationHistory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class ProfileController extends Controller
 {
-    public function show(Request $request): View
+    public function show(Request $request, ParticipationHistory $history): View
     {
         $user = $request->user()->load(['activeMembership.team', 'volunteerApplication' => ['direction', 'slots']]);
 
-        return view('profile.show', ['user' => $user]);
+        return view('profile.show', ['user' => $user, ...$history->of($user)]);
     }
 
     public function edit(Request $request): View

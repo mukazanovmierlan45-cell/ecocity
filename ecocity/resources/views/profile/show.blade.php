@@ -28,6 +28,37 @@
                         <a class="button button--outline" href="{{ route('profile.password.edit') }}">Сменить пароль</a>
                     </div>
                 </section>
+
+                @unless ($user->isAdmin())
+                    <section aria-labelledby="events-title">
+                        <h2 id="events-title">Мои мероприятия</h2>
+                        <h3>Предстоящие</h3>
+                        @if ($upcoming->isEmpty())
+                            <p>Предстоящих мероприятий нет.</p>
+                        @else
+                            <ul>
+                                @foreach ($upcoming as $participation)
+                                    @php($event = $participation->registration->event)
+                                    <li><a href="{{ route('events.show', $event) }}">{{ $event->title }}</a>, {{ LocalTime::dateTime($event->starts_at) }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                        <h3>История участия</h3>
+                        @if ($completed->isEmpty())
+                            <p>Завершённых мероприятий пока нет.</p>
+                        @else
+                            <ul>
+                                @foreach ($completed as $participation)
+                                    @php($event = $participation->registration->event)
+                                    <li>
+                                        <a href="{{ route('events.show', $event) }}">{{ $event->title }}</a>, {{ LocalTime::date($event->starts_at) }}:
+                                        {{ match ($participation->attended) { true => 'Присутствовал', false => 'Отсутствовал', null => 'Присутствие ещё не отмечено' } }}
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </section>
+                @endunless
             </div>
             @if ($application = $user->volunteerApplication)
                 <aside>

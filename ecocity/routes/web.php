@@ -5,6 +5,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\FallbackController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordController;
@@ -46,6 +47,21 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/profile/password', [PasswordController::class, 'edit'])->name('profile.password.edit');
     Route::put('/profile/password', [PasswordController::class, 'update'])->name('profile.password.update');
+
+    Route::get('/events/new', [EventController::class, 'create'])->name('events.create');
+    Route::post('/events', [EventController::class, 'store'])->name('events.store');
+
+    Route::prefix('/events/{event}')->whereNumber('event')->name('events.')->group(function () {
+        Route::get('/edit', [EventController::class, 'edit'])->name('edit');
+        Route::put('/', [EventController::class, 'update'])->name('update');
+        Route::delete('/', [EventController::class, 'destroy'])->name('destroy');
+        Route::post('/status', [EventController::class, 'status'])->name('status');
+        Route::post('/registration', [EventRegistrationController::class, 'store'])->name('registration.store');
+        Route::delete('/registration', [EventRegistrationController::class, 'destroy'])->name('registration.destroy');
+        Route::post('/waitlist', [EventRegistrationController::class, 'waitlist'])->name('waitlist.store');
+        Route::post('/registrations/{registration}/exclude', [EventRegistrationController::class, 'exclude'])->name('registrations.exclude')->scopeBindings();
+        Route::put('/attendance', [EventRegistrationController::class, 'attendance'])->name('attendance');
+    });
 
     Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
     Route::get('/teams/new', [TeamController::class, 'create'])->name('teams.create');
