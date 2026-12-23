@@ -59,6 +59,17 @@ class LocalTime
         return CarbonImmutable::parse($date, self::zone())->endOfDay()->utc();
     }
 
+    /** Например, «3 ч 30 мин». */
+    public static function duration(CarbonInterface $from, CarbonInterface $to): string
+    {
+        $minutes = (int) $from->diffInMinutes($to);
+
+        return implode(' ', array_filter([
+            $minutes >= 60 ? intdiv($minutes, 60).' ч' : null,
+            $minutes % 60 ? ($minutes % 60).' мин' : null,
+        ]));
+    }
+
     private static function format(?CarbonInterface $date, string $format): string
     {
         return $date ? $date->copy()->setTimezone(self::zone())->format($format) : '';

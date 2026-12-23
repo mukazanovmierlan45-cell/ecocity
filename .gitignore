@@ -1,6 +1,6 @@
 # Зависимости и сборка
-vendor/
-node_modules/
+ecocity/vendor/
+ecocity/node_modules/
 ecocity/public/build/
 ecocity/public/storage
 
