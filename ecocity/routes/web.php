@@ -8,6 +8,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\FallbackController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SeoController;
@@ -84,6 +85,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/invites', [TeamInviteController::class, 'store'])->name('invites.store');
         Route::delete('/invites/{invite}', [TeamInviteController::class, 'destroy'])->name('invites.destroy');
     });
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read')->whereUuid('notification');
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/export.csv', [UserController::class, 'export'])->name('users.export');
