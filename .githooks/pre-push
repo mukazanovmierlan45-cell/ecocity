@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+#
+# Запускает тесты перед отправкой в develop и main.
+
+set -u
+
+run_tests=0
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+    case "$remote_ref" in
+        refs/heads/develop|refs/heads/main) run_tests=1 ;;
+    esac
+done
+
+[ "$run_tests" -eq 0 ] && exit 0
+
+cd "$(git rev-parse --show-toplevel)/ecocity" || exit 1
+
+echo "pre-push: запускаю тесты..."
+if ! php artisan test < /dev/null; then
+    echo "pre-push: тесты не прошли, отправка отклонена." >&2
+    exit 1
+fi
