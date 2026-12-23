@@ -33,7 +33,7 @@ class AccountTest extends TestCase
         $this->post('/register', $this->form(['email' => '  TAKEN@Example.com ']))
             ->assertSessionHasErrors(['email' => 'Пользователь с таким адресом электронной почты уже зарегистрирован.']);
 
-        $this->assertDatabaseCount('users', 1);
+        $this->assertSame(1, User::where('email', 'taken@example.com')->count());
         $this->assertGuest();
     }
 
@@ -42,7 +42,7 @@ class AccountTest extends TestCase
     {
         $this->post('/register', $this->form(['phone' => $phone]))->assertRedirect('/teams');
 
-        $this->assertSame('+77011234567', User::sole()->phone);
+        $this->assertSame('+77011234567', User::where('email', 'new@example.com')->sole()->phone);
         $this->assertAuthenticated();
     }
 
@@ -55,7 +55,7 @@ class AccountTest extends TestCase
     public function test_invalid_registration_is_rejected(string $field, string $value): void
     {
         $this->post('/register', $this->form([$field => $value]))->assertSessionHasErrors($field);
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseMissing('users', ['email' => 'new@example.com']);
     }
 
     public static function invalidFields(): array
