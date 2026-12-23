@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\EventStatus;
+use App\Enums\RegistrationStatus;
 use App\Models\Event;
 use App\Models\Team;
 use App\Models\User;
@@ -77,7 +78,23 @@ class EventCatalog
             ->when($filters['q'] ?? null, fn (Builder $q, $text) => $q->where(fn (Builder $or) => $or
                 ->where('title', 'like', Text::like($text))
                 ->orWhere('address', 'like', Text::like($text))))
-            ->when($filters['available'] ?? false, fn (Builder $q) => $q->having('occupied_count', '<', DB::raw('capacity')));
+            ->when($filters['available'] ?? false, $this->withFreeSeats(...));
+    }
+
+    /**
+     * Занятые места считаются одним запросом с GROUP BY. Условие HAVING по
+     * occupied_count заставляло MySQL считать их для каждого мероприятия дважды.
+     */
+    private function withFreeSeats(Builder $query): void
+    {
+        $occupied = DB::table('event_registrations')
+            ->join('registration_participants', 'registration_participants.event_registration_id', '=', 'event_registrations.id')
+            ->where('event_registrations.status', RegistrationStatus::Confirmed->value)
+            ->select('event_registrations.event_id')->selectRaw('COUNT(*) AS seats')
+            ->groupBy('event_registrations.event_id');
+
+        $query->leftJoinSub($occupied, 'occupied', 'occupied.event_id', '=', 'events.id')
+            ->whereRaw('COALESCE(occupied.seats, 0) < events.capacity');
     }
 
     private function sort(Builder $query, string $sort): void
