@@ -47,6 +47,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile/password', [PasswordController::class, 'edit'])->name('profile.password.edit');
     Route::put('/profile/password', [PasswordController::class, 'update'])->name('profile.password.update');
 
+    Route::get('/events/new', [EventController::class, 'create'])->name('events.create');
+    Route::post('/events', [EventController::class, 'store'])->name('events.store');
+
+    Route::prefix('/events/{event}')->whereNumber('event')->name('events.')->group(function () {
+        Route::get('/edit', [EventController::class, 'edit'])->name('edit');
+        Route::put('/', [EventController::class, 'update'])->name('update');
+        Route::delete('/', [EventController::class, 'destroy'])->name('destroy');
+        Route::post('/status', [EventController::class, 'status'])->name('status');
+    });
+
     Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
     Route::get('/teams/new', [TeamController::class, 'create'])->name('teams.create');
     Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
