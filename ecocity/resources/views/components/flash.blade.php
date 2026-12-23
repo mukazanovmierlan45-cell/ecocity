@@ -5,7 +5,7 @@
         </div>
     @endif
 @endforeach
-@if ($errors->any())
+@if (collect($errors->getBags())->contains->any())
     <div class="container">
         <div class="alert alert--error" role="alert">Проверьте форму: некоторые поля заполнены неверно.</div>
     </div>
