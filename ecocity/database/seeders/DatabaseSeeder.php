@@ -19,6 +19,9 @@ class DatabaseSeeder extends Seeder
             $this->call(DirectionSeeder::class);
             $this->callWith(UserSeeder::class, ['now' => $now]);
             $this->callWith(TeamSeeder::class, ['now' => $now]);
+            $this->callWith(EventSeeder::class, ['now' => $now]);
+            $this->callWith(VolunteerApplicationSeeder::class, ['now' => $now]);
+            $this->callWith(NotificationSeeder::class, ['now' => $now]);
         });
     }
 }
