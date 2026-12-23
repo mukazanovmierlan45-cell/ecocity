@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+#
+# Проверяет только индексированные файлы: запрещённые и большие файлы,
+# отладочные вызовы, синтаксис PHP и стиль кода (Pint).
+# Проверяется содержимое индекса, а не рабочей копии.
+
+set -u
+
+root=$(git rev-parse --show-toplevel)
+cd "$root" || exit 1
+
+max_size=1048576
+failed=0
+php_count=0
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+fail() {
+    echo "pre-commit: $1" >&2
+    failed=1
+}
+
+while IFS= read -r -d '' file; do
+    name=${file##*/}
+
+    case "$name" in
+        .env.example) ;;
+        .env|.env.*) fail "$file: файлы .env нельзя добавлять в репозиторий" ;;
+    esac
+
+    size=$(git cat-file -s ":$file")
+    if [ "$size" -gt "$max_size" ]; then
+        fail "$file: файл больше 1 МБ ($size байт)"
+    fi
+
+    case "$name" in
+        *.php)
+            git checkout-index --prefix="$tmp/" -- "$file"
+
+            found=$(grep -nE '(^|[^A-Za-z0-9_$])(dd|dump|var_dump|ray)[[:space:]]*\(' "$tmp/$file")
+            if [ -n "$found" ]; then
+                while IFS= read -r line; do
+                    fail "$file:${line%%:*}: отладочный вызов:${line#*:}"
+                done <<< "$found"
+            fi
+
+            case "$name" in
+                *.blade.php) ;;
+                *)
+                    php_count=$((php_count + 1))
+                    if ! output=$(php -l "$tmp/$file" 2>&1); then
+                        fail "синтаксическая ошибка: ${output//$tmp\//}"
+                    fi
+                    ;;
+            esac
+            ;;
+    esac
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+
+if [ "$php_count" -gt 0 ]; then
+    if [ -f ecocity/vendor/bin/pint ]; then
+        if ! output=$(php ecocity/vendor/bin/pint --test -v "$tmp" 2>&1); then
+            echo "$output" >&2
+            fail "стиль кода нарушен, исправьте командой: cd ecocity && vendor/bin/pint"
+        fi
+    else
+        fail "не найден ecocity/vendor/bin/pint, выполните composer install в каталоге ecocity"
+    fi
+fi
+
+if [ "$failed" -ne 0 ]; then
+    echo "pre-commit: коммит отклонён." >&2
+    exit 1
+fi
