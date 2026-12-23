@@ -34,6 +34,21 @@ class TeamJoinRequestService
         });
     }
 
+    public function withdraw(TeamJoinRequest $request): void
+    {
+        DB::transaction(function () use ($request) {
+            $request = TeamJoinRequest::lockForUpdate()->findOrFail($request->id);
+
+            if (! $request->isPending()) {
+                throw BusinessRuleException::because('join_request_closed', ['status' => $request->status->label()]);
+            }
+
+            $request->status = JoinRequestStatus::Withdrawn;
+            $request->decided_at = now();
+            $request->save();
+        });
+    }
+
     private function ensureCanSubmit(User $user, Team $team): void
     {
         if ($team->isDisbanded()) {
