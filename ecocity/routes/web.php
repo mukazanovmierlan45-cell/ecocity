@@ -10,6 +10,10 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TeamInviteController;
+use App\Http\Controllers\TeamJoinRequestController;
+use App\Http\Controllers\TeamMemberController;
 use App\Http\Controllers\VolunteerController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +25,7 @@ Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show')->whereNumber('event');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/invite/{token}', [TeamInviteController::class, 'show'])->name('invites.show');
 
 // Только для гостей
 Route::middleware('guest')->group(function () {
@@ -41,6 +46,27 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/profile/password', [PasswordController::class, 'edit'])->name('profile.password.edit');
     Route::put('/profile/password', [PasswordController::class, 'update'])->name('profile.password.update');
+
+    Route::get('/teams', [TeamController::class, 'index'])->name('teams.index');
+    Route::get('/teams/new', [TeamController::class, 'create'])->name('teams.create');
+    Route::post('/teams', [TeamController::class, 'store'])->name('teams.store');
+    Route::post('/invite/{token}', [TeamInviteController::class, 'accept'])->name('invites.accept');
+
+    // scopeBindings: вложенная запись должна принадлежать команде из адреса.
+    Route::prefix('/teams/{team}')->whereNumber('team')->name('teams.')->scopeBindings()->group(function () {
+        Route::get('/', [TeamController::class, 'show'])->name('show');
+        Route::get('/edit', [TeamController::class, 'edit'])->name('edit');
+        Route::put('/', [TeamController::class, 'update'])->name('update');
+        Route::post('/leave', [TeamMemberController::class, 'leave'])->name('leave');
+        Route::post('/captain', [TeamMemberController::class, 'transfer'])->name('captain');
+        Route::delete('/members/{user}', [TeamMemberController::class, 'destroy'])->name('members.destroy')->withoutScopedBindings();
+        Route::post('/requests', [TeamJoinRequestController::class, 'store'])->name('requests.store');
+        Route::delete('/requests/{joinRequest}', [TeamJoinRequestController::class, 'destroy'])->name('requests.destroy');
+        Route::post('/requests/{joinRequest}/approve', [TeamJoinRequestController::class, 'approve'])->name('requests.approve');
+        Route::post('/requests/{joinRequest}/reject', [TeamJoinRequestController::class, 'reject'])->name('requests.reject');
+        Route::post('/invites', [TeamInviteController::class, 'store'])->name('invites.store');
+        Route::delete('/invites/{invite}', [TeamInviteController::class, 'destroy'])->name('invites.destroy');
+    });
 
     Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
     Route::get('/applications/{application}', [ApplicationController::class, 'show'])->name('applications.show')->whereNumber('application');
